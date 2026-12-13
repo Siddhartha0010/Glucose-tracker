@@ -100,8 +100,8 @@ export function createApp(db, { zone = 'Asia/Kolkata', secure = false, clock = (
       'SELECT COUNT(*)::int AS count, COALESCE(bool_or(slot = $3), false) AS occupied FROM reading WHERE user_id = $1 AND reading_date = $2',
       [req.user.id, date, slot],
     );
-    if (day.occupied) return fail(res, 409, slotError(slot));
     if (day.count >= 4) return fail(res, 409, 'You can add only 4 readings per day.');
+    if (day.occupied) return fail(res, 409, slotError(slot));
     try {
       const { rows: [reading] } = await db.query(
         `INSERT INTO reading (user_id, reading_date, slot, value) VALUES ($1, $2, $3, $4) RETURNING ${SELECT_READING}`,
